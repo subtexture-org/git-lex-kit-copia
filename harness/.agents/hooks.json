@@ -1,0 +1,29 @@
+{
+  "copia-coview": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "cosee hook prompt --harness agents",
+        "timeout": 5
+      }
+    ]
+  },
+  "copia-share": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 hooks/PreInvocation-copia-share.py",
+        "timeout": 10
+      }
+    ]
+  },
+  "copia-chevron-intercept": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 hooks/Stop-copia-chevron.py",
+        "timeout": 15
+      }
+    ]
+  }
+}
