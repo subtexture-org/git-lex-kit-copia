@@ -1,13 +1,13 @@
 #!/bin/bash
-# UserPromptSubmit-copia-share.sh (kit-copia) — pasted/dropped images → the Pool queue.
+# UserPromptSubmit-copia-share.sh (kit-copia) — pasted/dropped images → horaed's queue.
 #
 # Naming: <Event>-<kit>-<purpose>.sh (kit-authoring §3.2). The logic lives in the
 # sibling UserPromptSubmit-copia-share.py (same stem, .py — hook-authoring's helper
 # convention): STDLIB-ONLY python3, no copia checkout, no venv, so a moved checkout
 # can't break it. The helper reads the transcript for base64 image turns and POSTs
-# each to horaed's door (:1220) as origin='claude-code-share', mode='see_only'; the
+# each to horaed's door as origin='claude-code-share', mode='see_only'; the
 # eye does the rest. Which soul's queue: squad and username from .lex/repo.yml (env
-# POOL_SOUL_ID / POOL_SERVE_URL override).
+# COPIA_SOUL_ID / HORAE_URL override; the port is [ports] horae, else 7405).
 #
 # STDOUT DISCIPLINE: on UserPromptSubmit, hook stdout is injected into the model's
 # context. This script writes NOTHING to stdout (worker detached to /dev/null) so

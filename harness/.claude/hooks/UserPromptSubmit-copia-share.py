@@ -1,4 +1,4 @@
-"""UserPromptSubmit-copia-share.py — pasted/dropped images → the Pool queue.
+"""UserPromptSubmit-copia-share.py — pasted/dropped images → horaed's queue.
 
 Sibling helper to UserPromptSubmit-copia-share.sh (git-lex hook-authoring:
 same stem, .py extension; the .sh is the hook, this is its logic). STDLIB
@@ -6,11 +6,9 @@ ONLY, on purpose: a hook that cd's into a checkout breaks silently when the
 checkout moves. This one depends on nothing but python3 and the door.
 
 What it does: when a human pastes or drops an image into a Claude Code
-session, enqueue it through horaed's door (:1220) as origin='claude-code-share',
+session, enqueue it through horaed's door as origin='claude-code-share',
 mode='see_only' — the eye SEEs it, captions it, homes it as a Moment. The
-wire shape mirrors copia.lib.poolqueue.producers.claude_code_share() exactly;
-the Door is the validating authority (no client-side SHACL here, by design —
-see PoolQueue.enqueue's validate docstring: the Door remains the authority).
+door is the validating authority, so there is no client-side SHACL here.
 
 On the name: 'share' means HANDED TO THIS SOUL through the harness — not
 shared with other souls. The origin value says where the pixels came from.
@@ -21,8 +19,8 @@ hook payload's transcript_path is the only durable handle, so we read the
 record, not the location.
 
 Soul routing: the queue is per-soul, addressed as "{squad}/{username}" from
-the soul repo's .lex/repo.yml, so the hook needs no config. POOL_SOUL_ID /
-POOL_SERVE_URL env override both ends.
+the soul repo's .lex/repo.yml, so the hook needs no config. COPIA_SOUL_ID /
+HORAE_URL env override both ends.
 
 How it finds the image:
   - match the image-bearing turn by IDENTITY, not position (tool_results are
@@ -50,9 +48,33 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# horaed's enqueue door, at /horae/{org}/{store}/enqueue. The env var keeps its
-# older name so existing overrides keep working.
-POOL_SERVE_URL = os.environ.get("POOL_SERVE_URL", "http://127.0.0.1:1220")
+# horaed's enqueue door, at /horae/{org}/{store}/enqueue. HORAE_URL overrides;
+# else the port is `horae` under [ports] in the stack's config.toml, else 7405.
+HORAE_DEFAULT_PORT = 7405
+
+
+def _horae_url() -> str:
+    env = os.environ.get("HORAE_URL")
+    if env:
+        return env
+    base = os.environ.get("SUBTEXTURE_CONFIG_DIR") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
+        "subtexture")
+    port, table = HORAE_DEFAULT_PORT, ""
+    try:
+        with open(os.path.join(base, "config.toml")) as f:
+            for line in f:
+                line = line.split("#", 1)[0].strip()
+                if line.startswith("["):
+                    table = line.strip("[] ")
+                elif table == "ports" and "=" in line:
+                    key, _, value = line.partition("=")
+                    if key.strip().strip("\"'") == "horae" and value.strip().isdigit():
+                        if 0 < int(value) < 65536:
+                            port = int(value)
+    except OSError:
+        pass
+    return f"http://127.0.0.1:{port}"
 
 
 # ── finding the image-bearing turn ────────────────────────────────────────────
@@ -140,9 +162,9 @@ def _mark_done(session_id: str, line_idx: int) -> None:
 
 def _soul_id(project_dir: str) -> str:
     """The soul's store as horaed names it, "{org}/{store}": the squad and
-    username in .lex/repo.yml (Subtexture Standard). POOL_SOUL_ID overrides.
+    username in .lex/repo.yml (Subtexture Standard). COPIA_SOUL_ID overrides.
     Empty when either is missing: then there is no queue to address."""
-    env = os.environ.get("POOL_SOUL_ID")
+    env = os.environ.get("COPIA_SOUL_ID")
     if env:
         return env
     found = {}
@@ -160,7 +182,7 @@ def _soul_id(project_dir: str) -> str:
 
 
 def _enqueue(body: dict, soul_id: str, *, timeout: int = 30) -> str:
-    url = f"{POOL_SERVE_URL.rstrip('/')}/horae/{soul_id}/enqueue"
+    url = f"{_horae_url().rstrip('/')}/horae/{soul_id}/enqueue"
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(), method="POST",
         headers={"Content-Type": "application/json"})
@@ -198,7 +220,7 @@ def process_transcript(transcript: Path, *, project_dir: str,
     shared_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     tickets: list[str] = []
     for i, src in enumerate(srcs):
-        # Flat wire body, mirroring poolqueue.claude_code_share() exactly.
+        # Flat wire body; the door validates it.
         body = {
             "origin": "claude-code-share",
             "mode": "see_only",
@@ -234,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="copia-share")
     ap.add_argument("project_dir", help="the soul repo root ($CLAUDE_PROJECT_DIR)")
     ap.add_argument("--transcript", help="read this transcript instead of hook stdin JSON")
-    ap.add_argument("--shared-by", default=os.environ.get("POOL_SHARED_BY", "human"))
+    ap.add_argument("--shared-by", default=os.environ.get("COPIA_SHARED_BY", "human"))
     ap.add_argument("--dry-run", action="store_true",
                     help="print the would-be POSTs; send nothing")
     args = ap.parse_args(argv)
@@ -266,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if tickets:
-        print(f"copia-share: {len(tickets)} image(s) queued for the Pool",
+        print(f"copia-share: {len(tickets)} image(s) queued for horaed",
               file=sys.stderr)
     return 0
 
