@@ -2,7 +2,7 @@
 """PreInvocation-copia-share.py — Antigravity hook for dropped/pasted image ingest.
 
 When a person drops or pastes an image into the chat, this hook reads the image
-and enqueues it to horaed (:1220) as origin="agy-share", mode="see_only", the
+and enqueues it to horaed as origin="agy-share", mode="see_only", the
 same door and soul routing as the .claude share hook.
 """
 import base64
@@ -15,13 +15,39 @@ import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
-POOL_SERVE_URL = os.environ.get("POOL_SERVE_URL", "http://127.0.0.1:1220")
+# horaed's enqueue door, at /horae/{org}/{store}/enqueue. HORAE_URL overrides;
+# else the port is `horae` under [ports] in the stack's config.toml, else 7405.
+HORAE_DEFAULT_PORT = 7405
+
+
+def _horae_url() -> str:
+    env = os.environ.get("HORAE_URL")
+    if env:
+        return env
+    base = os.environ.get("SUBTEXTURE_CONFIG_DIR") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
+        "subtexture")
+    port, table = HORAE_DEFAULT_PORT, ""
+    try:
+        with open(os.path.join(base, "config.toml")) as f:
+            for line in f:
+                line = line.split("#", 1)[0].strip()
+                if line.startswith("["):
+                    table = line.strip("[] ")
+                elif table == "ports" and "=" in line:
+                    key, _, value = line.partition("=")
+                    if key.strip().strip("\"'") == "horae" and value.strip().isdigit():
+                        if 0 < int(value) < 65536:
+                            port = int(value)
+    except OSError:
+        pass
+    return f"http://127.0.0.1:{port}"
 
 def _soul_id(project_dir: Path) -> str | None:
     """The soul's store as horaed names it, "{org}/{store}": the squad and
-    username in .lex/repo.yml. POOL_SOUL_ID overrides. None when either is
+    username in .lex/repo.yml. COPIA_SOUL_ID overrides. None when either is
     missing: then there is no queue to address."""
-    override = os.environ.get("POOL_SOUL_ID")
+    override = os.environ.get("COPIA_SOUL_ID")
     if override:
         return override
     found = {}
@@ -119,7 +145,7 @@ def main():
                         "shared-at": shared_at,
                     }
                     req = urllib.request.Request(
-                        f"{POOL_SERVE_URL.rstrip('/')}/horae/{soul}/enqueue",
+                        f"{_horae_url().rstrip('/')}/horae/{soul}/enqueue",
                         data=json.dumps(body).encode("utf-8"),
                         method="POST",
                         headers={"Content-Type": "application/json"}
