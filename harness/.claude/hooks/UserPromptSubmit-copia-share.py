@@ -181,11 +181,33 @@ def _soul_id(project_dir: str) -> str:
     return f"{found['squad']}/{found['username']}"
 
 
-def _enqueue(body: dict, soul_id: str, *, timeout: int = 30) -> str:
+def _token(project_dir) -> str:
+    """This session's agent token, or "" when git-lex gives none.
+
+    horaed asks for it once the stack enforces access; without enforcement
+    the header is ignored, so a missing token only matters on a machine
+    that enforces."""
+    try:
+        out = subprocess.run(["git", "lex", "identity", "token"], cwd=str(project_dir),
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def _headers(project_dir) -> dict:
+    headers = {"Content-Type": "application/json"}
+    token = _token(project_dir)
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _enqueue(body: dict, soul_id: str, project_dir: str, *, timeout: int = 30) -> str:
     url = f"{_horae_url().rstrip('/')}/horae/{soul_id}/enqueue"
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(), method="POST",
-        headers={"Content-Type": "application/json"})
+        headers=_headers(project_dir))
     with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.loads(r.read() or b"null")
     if not out or "id" not in out:
@@ -237,7 +259,7 @@ def process_transcript(transcript: Path, *, project_dir: str,
             tickets.append("dry-run")
             continue
         try:
-            t = _enqueue(body, soul)
+            t = _enqueue(body, soul, project_dir)
             tickets.append(t)
             print(f"copia-share: enqueued ticket {t} "
                   f"({src.get('media_type', 'image/?')}, image {i + 1}/{len(srcs)})",

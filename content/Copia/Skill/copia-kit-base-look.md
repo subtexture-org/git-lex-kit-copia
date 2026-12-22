@@ -30,6 +30,16 @@ Every image is reached through Pan by its id, never through a folder on disk. Pa
 picture at `/pan/media/<id>`, and a small one at `/pan/media/<id>/thumbnail`, on Pan's address.
 Open it at full size, one image at a time.
 
+On a machine that enforces access, Pan answers 401 without your agent token. Send it with the
+request:
+
+```bash
+curl -s -H "Authorization: Bearer $(git lex identity token)" \
+  -o image.jpg http://127.0.0.1:<pan-port>/pan/media/<id>
+```
+
+Pan's port is `[ports] pan` in `~/.config/subtexture/config.toml`.
+
 Its caption and the prompt that made it:
 
 ```bash
