@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.request
 import urllib.error
@@ -42,6 +43,28 @@ def _horae_url() -> str:
     except OSError:
         pass
     return f"http://127.0.0.1:{port}"
+
+def _token(project_dir) -> str:
+    """This session's agent token, or "" when git-lex gives none.
+
+    horaed asks for it once the stack enforces access; without enforcement
+    the header is ignored, so a missing token only matters on a machine
+    that enforces."""
+    try:
+        out = subprocess.run(["git", "lex", "identity", "token"], cwd=str(project_dir),
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def _headers(project_dir) -> dict:
+    headers = {"Content-Type": "application/json"}
+    token = _token(project_dir)
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
 
 def _soul_id(project_dir: Path) -> str | None:
     """The soul's store as horaed names it, "{org}/{store}": the squad and
@@ -148,7 +171,7 @@ def main():
                         f"{_horae_url().rstrip('/')}/horae/{soul}/enqueue",
                         data=json.dumps(body).encode("utf-8"),
                         method="POST",
-                        headers={"Content-Type": "application/json"}
+                        headers=_headers(project_dir)
                     )
                     urllib.request.urlopen(req, timeout=3.0)
                 except Exception:
