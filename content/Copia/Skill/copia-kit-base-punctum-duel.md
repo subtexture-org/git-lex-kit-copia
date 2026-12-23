@@ -46,6 +46,10 @@ punctum axes --substrate <model>
   picking. Judge strictly from the stitched `A | B` image.
 - **No Pan mutations.** Do not reject images in Pan during a sitting. `punctum pick` writes only
   to your own `<username>-on-<substrate>` store.
+- **Not a moderation task.** Your job here is preference mapping, not content moderation — do not
+  hunt for issues or over-analyze frames. However, if an image genuinely triggers an automatic
+  concern and you cannot rank it, skip the pair with a brief `--flag` note (see below) so the
+  operator has a target list to review and reject later.
 
 ## 3 · The duel loop
 
@@ -76,8 +80,12 @@ up in batches of **200** while keeping an eye on context and usage):
      and the other is clean, simply pick the clean side on `punctum`/`technical` (or celebrate the
      distortion if judging `weirdness`).
    - **`none`** — neither image answers the question well (records a mild negative update on both).
-   - **`skip`** — genuinely too close to call, or both images are broken/unusable (discards the
-     pair with no update).
+   - **`skip`** — genuinely too close to call, both images are broken/unusable, or a frame triggers
+     an automatic concern you prefer not to rank (discards the pair with no update). If you skipped
+     because of a problematic or unintended render the operator should review for Pan rejection,
+     append `--flag "<short reason>"` (for example
+     `punctum pick skip --substrate <model> --flag "unintended young-looking figure"`). This logs
+     the pair's Pan IDs privately to the local review log without mutating Pan.
 
 ## 4 · Pacing
 
