@@ -123,6 +123,7 @@ by a maker, `copia-kit-helper-*` by a helper, and `copia-kit-base-*` by anyone w
 | Write a ScenarioTake, a Brief and a Shotlist, and fire it | [copia-kit-base-make-shotlist](/Copia/Skill/copia-kit-base-make-shotlist.md) |
 | Write an image prompt, or build on an existing picture | [copia-kit-base-krea2-prompting](/Copia/Skill/copia-kit-base-krea2-prompting.md) |
 | Look at what came back, when you choose to (not part of the loop) | [copia-kit-base-look](/Copia/Skill/copia-kit-base-look.md) |
+| Run a Punctum A/B preference sitting under `<username>-on-<substrate>` | [copia-kit-base-punctum-duel](/Copia/Skill/copia-kit-base-punctum-duel.md) |
 | Make a Being, Place, Item or Outfit | [copia-kit-base-make-being](/Copia/Skill/copia-kit-base-make-being.md), [copia-kit-base-make-place](/Copia/Skill/copia-kit-base-make-place.md), [copia-kit-base-make-item](/Copia/Skill/copia-kit-base-make-item.md), [copia-kit-base-make-outfit](/Copia/Skill/copia-kit-base-make-outfit.md) |
 | Write a story to make sets from | [copia-kit-base-make-scenario](/Copia/Skill/copia-kit-base-make-scenario.md) |
 
@@ -144,5 +145,6 @@ update.
 | `coquette list [Being\|Outfit\|Place\|Item]` | what exists in your soul |
 | `syrinx query` | lists the saved queries; `syrinx query '<copia/Query/copia-kit-images-waiting-in-queue>'` runs one |
 | `syrinx sparql '<query>'` | asks Pan, Horae and your soul; `syrinx guide` teaches the queries |
+| `punctum next --substrate <model> --axis <axis>` | draws one stitched A/B Punctum duel across the whole corpus (`punctum pick A\|B\|none\|skip` records it) |
 
 Every tool's `--help` lists all of its options. Add `-n` to any `coquette` send for a dry run.
