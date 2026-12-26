@@ -40,7 +40,7 @@ CONTEXT: WOMAN1 is pouring tea into WOMAN2's cup, WOMAN2 is holding the cup with
 COMPOSITION: 50mm lens, eye level, close-up.
 LIGHT: soft warm light from the left, even, low in contrast.
 STYLE: photo realistic, reminiscent of Vermeer, natural skin texture, subtle film grain.
-CROP: [13:16] portrait.
+CROP: [3:4] portrait.
 ```
 
 ## SUBJECT
@@ -96,13 +96,14 @@ Name an artist, not a medium. Medium words (`oil on canvas`, `watercolour`, `ink
 
 ## CROP
 
-One of `[13:16] portrait`, `[1:1] square` or `[16:13] landscape`, matching the `--aspect` the set is
-fired with. Portrait is the default.
+Match the `--aspect` width:height ratio the set is fired with, such as `[3:4] portrait`,
+`[1:1] square`, `[4:3] landscape`, `[2:3] portrait`, `[3:2] landscape`, or `[16:9] landscape`.
+`[3:4] portrait` is the default.
 
 ## Building on an existing picture (image-to-image)
 
 A prompt can start from a picture already in Pan instead of from nothing. The new picture keeps the
-start picture's width and height, so leave out `--aspect` and `--size`.
+start picture's width and height, so leave out `--aspect`.
 
 ```bash
 coquette image "<prompt>" --source-img-id <pan id> --denoising-strength 0.4
