@@ -119,7 +119,7 @@ copia.Shotlist.relatedToId:
 ---
 
 ## The lines
-SUBJECT: An image of a woman in THE BACK GARDEN. WOMAN: MARA. ... CROP: [13:16] portrait.
+SUBJECT: An image of a woman in THE BACK GARDEN. WOMAN: MARA. ... CROP: [3:4] portrait.
 <pan/Image/ab12cd34> denoising_strength=0.4: SUBJECT: An image of a woman in THE BACK GARDEN. ...
 
 ## Notes
